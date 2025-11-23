@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("user")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  applications Application[]
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  title       String
+  company     String
+  location    String
+  type        String
+  description String
+  tags        String[]  @default([])
+  postedAt    DateTime  @default(now())
+  status      String    @default("open")
+  createdBy   String?
+  applications Application[]
+}
+
+model Application {
+  id             String   @id @default(cuid())
+  user           User     @relation(fields: [userId], references: [id])
+  userId         String
+  job            Job      @relation(fields: [jobId], references: [id])
+  jobId          String
+  resumeUrl      String
+  resumeFilename String
+  status         String   @default("Applied")
+  notes          String?
+  appliedAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
